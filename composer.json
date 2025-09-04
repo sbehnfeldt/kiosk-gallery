@@ -1,0 +1,10 @@
+{
+    "name": "flapjack/kiosk-gallery",
+    "type": "project",
+    "autoload": {
+        "psr-4": {
+            "Flapjack\\KioskGallery\\": "src/"
+        }
+    },
+    "require": {}
+}

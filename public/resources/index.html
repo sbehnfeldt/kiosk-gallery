@@ -1,0 +1,25 @@
+<!DOCTYPE html>
+<html lang="en">
+    <head>
+        <meta charset="utf-8" />
+        <meta name="viewport" content="width=device-width, initial-scale=1" />
+        <link rel="stylesheet" href="main.css">
+        <title>Kiosk Gallery</title>
+    </head>
+    <body>
+        <div class="wrap">
+            <header>
+                <div class="brand">Kiosk Gallery</div>
+                <div id="status" class="status">Initializing…</div>
+            </header>
+
+            <!--
+              The gallery will create SLOTS tiles dynamically based on config.
+              If you prefer to define them in HTML, add <figure class="tile"></figure> elements and set CONFIG.SLOTS = that count.
+            -->
+            <main id="gallery" class="gallery" aria-hidden="true"></main>
+        </div>
+
+        <script src="main.js"></script>
+    </body>
+</html>

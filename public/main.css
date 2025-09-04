@@ -1,0 +1,117 @@
+/*
+  Kiosk Auto-Rotating Gallery
+  ----------------------------------------
+  - Loads images from a server
+  - Displays N slots
+  - Replaces ONE slot every INTERVAL_MS seconds in round-robin order
+  - Preloads next image to avoid flicker
+  - No user interaction required or permitted
+*/
+
+:root {
+    /* CONFIG: visual */
+    --gap: 12px; /* space between tiles */
+    --tile-radius: 14px; /* rounded corners */
+    --fade-ms: 450ms; /* crossfade animation length */
+    --bg: #0e0f12; /* page background */
+    --tile-bg: #151922; /* tile fallback background */
+}
+
+html, body {
+    height: 100%;
+    margin: 0;
+    background: var(--bg);
+    font-family: ui-sans-serif, system-ui, -apple-system, Segoe UI, Roboto, Helvetica, Arial, "Apple Color Emoji", "Segoe UI Emoji";
+    color: #e7e7ea;
+    cursor: none; /* kiosk: hide mouse */
+    user-select: none; /* kiosk: disable text selection */
+    -webkit-user-select: none;
+}
+
+.wrap {
+    height: 100%;
+    padding: 24px;
+    box-sizing: border-box;
+    display: grid;
+    grid-template-rows: auto 1fr;
+    gap: 16px;
+}
+
+header {
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+}
+
+.brand {
+    letter-spacing: 0.04em;
+    font-weight: 700;
+    opacity: 0.85;
+}
+
+.status {
+    font-size: 12px;
+    opacity: 0.6;
+}
+
+/* Responsive, gap-based grid of tiles */
+.gallery {
+    width: 100%;
+    height: 100%;
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
+    grid-auto-rows: 200px; /* fallback height; tiles will maintain cover */
+    gap: var(--gap);
+}
+
+.tile {
+    position: relative;
+    overflow: hidden;
+    background: var(--tile-bg);
+    border-radius: var(--tile-radius);
+    box-shadow: 0 6px 24px rgba(0, 0, 0, 0.25);
+    isolation: isolate; /* ensure stacking context for fades */
+}
+
+/* two-layer crossfade: the IMG sits on top; when swapping, we fade it */
+.tile img {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    opacity: 0; /* start hidden until loaded */
+    transition: opacity var(--fade-ms) ease;
+    will-change: opacity, transform;
+}
+
+.tile img.ready {
+    opacity: 1;
+}
+
+/* optional subtle zoom-in on appearance */
+.tile img.appear {
+    animation: zoomIn var(--fade-ms) ease;
+}
+
+@keyframes zoomIn {
+    from {
+        transform: scale(1.02);
+    }
+    to {
+        transform: scale(1);
+    }
+}
+
+/* Error slate when an image fails to load */
+.error-slate {
+    position: absolute;
+    inset: 0;
+    display: grid;
+    place-items: center;
+    text-align: center;
+    padding: 12px;
+    background: repeating-linear-gradient(135deg, #1e2433, #1e2433 12px, #1a2030 12px, #1a2030 24px);
+    color: #9aa3b2;
+    font-size: 13px;
+}
