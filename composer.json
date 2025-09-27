@@ -6,5 +6,5 @@
             "Flapjack\\KioskGallery\\": "src/"
         }
     },
-    "require": {}
+    "require": {"ext-fileinfo": "*"}
 }

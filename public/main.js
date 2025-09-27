@@ -84,6 +84,7 @@ function slate(message = "Unable to load image") {
 // ===================== GALLERY ENGINE =====================
 class KioskGallery {
     constructor(root, urls) {
+        console.log(urls);
         this.root          = root;
         this.urls          = urls.slice();
         this.slotCount     = CONFIG.SLOTS ?? 8;
@@ -209,7 +210,6 @@ class KioskGallery {
 
 // ===================== BOOT =====================
 (async function boot() {
-    alert("Booting");
     const status       = document.getElementById("status");
     status.textContent = "Loading images…";
 
