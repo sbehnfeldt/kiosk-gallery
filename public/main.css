@@ -115,3 +115,7 @@ header {
     color: #9aa3b2;
     font-size: 13px;
 }
+
+#MyImage {
+    width: 600px;
+}

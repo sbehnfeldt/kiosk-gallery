@@ -6,39 +6,34 @@
 // ----------------------------------------------------
 declare(strict_types=1);
 
-error_reporting(E_ALL);
-ini_set('display_errors', '1');
-
-
-if (session_status() === PHP_SESSION_NONE) {
-    session_start();
-    $_SESSION['gallery']    = [];
+ini_set('session.save_path', 'sessions');
+session_start();
+if ( !isset($_SESSION[ 'gallery' ]) ) {
+    $_SESSION['gallery']    = readGallery('/gallery');
+}
+if ( !isset($_SESSION[ 'galleryIdx' ]) ) {
     $_SESSION['galleryIdx'] = 0;
 }
 
 
+error_reporting(E_ALL);
+ini_set('display_errors', '1');
+
+
 require __DIR__ . '/../vendor/autoload.php';
 
-// ----------------------------------------------------
-// 2. Routing
-// ----------------------------------------------------
 
 // Parse the request URI (ignoring query string)
 $path = parse_url($_SERVER['REQUEST_URI'], PHP_URL_PATH);
 switch ($path) {
     case '/':
         homeHandler();
-        break;
-    case '/about':
-        aboutHandler();
-        break;
-    case '/gallery':
-        galleryHandler();
 
-        break;
     case '/pic':
-        picHandler($_SESSION['galleryIdx']);
+        echo picHandler();
+        $_SESSION['galleryIdx']++;
         break;
+
     default:
         notFoundHandler();
         break;
@@ -50,7 +45,7 @@ switch ($path) {
 // ----------------------------------------------------
 function homeHandler()
 {
-    $file = __DIR__ . '/resources/index.html';
+    $file = 'resources/index.html';
     if (file_exists($file)) {
         // Return static HTML file
         header('Content-Type: text/html; charset=utf-8');
@@ -62,9 +57,9 @@ function homeHandler()
 }
 
 
-function picHandler(int $index)
+function readGallery(string $path)
 {
-    $dir   = __DIR__ . '/gallery'; // change to target directory
+    $dir   = __DIR__ . '/' . $path;
     $files = [];
 
     if ($handle = opendir($dir)) {
@@ -72,7 +67,7 @@ function picHandler(int $index)
             if ($entry !== "." && $entry !== "..") {
                 $path    = $dir . DIRECTORY_SEPARATOR . $entry;
                 $files[] = [
-                    "name"     => $entry,
+                    "name"     => basename($entry),
                     "type"     => is_dir($path) ? "directory" : "file",
                     "size"     => is_file($path) ? filesize($path) : null,
                     "modified" => date("Y-m-d H:i:s", filemtime($path))
@@ -83,45 +78,22 @@ function picHandler(int $index)
     }
 
     usort($files, function ($a, $b) {
-        return $b[ 'modified' ] <=> $a[ 'modified' ];
+        return $b['modified'] <=> $a['modified'];
     });
-    $file =$dir . '/'.  $files[ $index ][ 'name'];
 
-    $mime = mime_content_type($file);
-    header("Content-Type: $mime");
-    header('Content-Length: ' . filesize($file));
-    readfile($file);
-    exit();
+    return $files;
 }
 
-function aboutHandler()
+
+function picHandler()
 {
-    echo "<h1>About</h1><p>About this site…</p>";
+    $file = $_SESSION['gallery'][$_SESSION['galleryIdx']];
+    $_SESSION['galleryIdx']++;
+    $_SESSION['galleryIdx'] %= count($_SESSION['gallery']);
+
+    return $file[ 'name' ];
 }
 
-function galleryHandler()
-{
-    $dir   = __DIR__ . '/gallery'; // change to target directory
-    $files = [];
-
-    if ($handle = opendir($dir)) {
-        while (false !== ($entry = readdir($handle))) {
-            if ($entry !== "." && $entry !== "..") {
-                $path = $dir . DIRECTORY_SEPARATOR . $entry;
-//                $files[] = [
-//                    "name"     => $entry,
-//                    "type"     => is_dir($path) ? "directory" : "file",
-//                    "size"     => is_file($path) ? filesize($path) : null,
-//                    "modified" => date("Y-m-d H:i:s", filemtime($path))
-//                ];
-                $files[] = $entry;
-            }
-        }
-        closedir($handle);
-    }
-    header('Content-Type: application/json');
-    echo json_encode($files, JSON_PRETTY_PRINT);
-}
 
 function notFoundHandler()
 {
