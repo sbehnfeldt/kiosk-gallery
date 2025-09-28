@@ -6,21 +6,8 @@
     try {
 
         setInterval(() => {
-            fetch('/pic')
-                .then(response => {
-                    if (!response.ok) {
-                        throw new Error("HTTP error " + response.status);
-                    }
-                    return response.text();
-                })
-                .then((imageName) => {
-                    console.log( imageName );
-                    document.getElementById('MyImage').src = "/gallery/" + imageName
-                })
-                .catch(err => {
-                    console.error( "Fetch error: " , err );
-                })
-        }, 2000);
+            document.getElementById('MyImage').src = '/pic?ts=' + Date.now();
+        }, 5000);
 
 
     } catch (err) {

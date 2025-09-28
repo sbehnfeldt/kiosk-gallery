@@ -28,10 +28,12 @@ $path = parse_url($_SERVER['REQUEST_URI'], PHP_URL_PATH);
 switch ($path) {
     case '/':
         homeHandler();
+        break;
 
     case '/pic':
-        echo picHandler();
+        picHandler();
         $_SESSION['galleryIdx']++;
+        $_SESSION['galleryIdx'] %= count($_SESSION['gallery']);
         break;
 
     default:
@@ -88,10 +90,12 @@ function readGallery(string $path)
 function picHandler()
 {
     $file = $_SESSION['gallery'][$_SESSION['galleryIdx']];
-    $_SESSION['galleryIdx']++;
-    $_SESSION['galleryIdx'] %= count($_SESSION['gallery']);
 
-    return $file[ 'name' ];
+    $path = dirname(__DIR__) . "/resources/gallery/" . $file['name'];
+    $mime = mime_content_type($path);
+    header("Content-Type: $mime");
+    header('Content-Length: ' . filesize($path));
+    readfile($path);
 }
 
 
