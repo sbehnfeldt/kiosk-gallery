@@ -1,0 +1,17 @@
+{
+  "name": "kiosk-gallery",
+  "version": "1.0.0",
+  "description": "Gallery display",
+  "main": "index.js",
+  "scripts": {
+    "serve": "php -S localhost:8000 -t public router.php",
+    "sass:build" : "sass src/resources/sass/main.scss public/styles.css",
+    "sass:watch" : "sass --watch src/resources/sass/main.scss public/styles.css",
+    "test": "echo \"Error: no test specified\" && exit 1"
+  },
+  "author": "Stephen Behnfeldt",
+  "license": "ISC",
+  "devDependencies": {
+    "sass": "^1.93.2"
+  }
+}

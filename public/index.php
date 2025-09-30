@@ -47,7 +47,7 @@ switch ($path) {
 // ----------------------------------------------------
 function homeHandler()
 {
-    $file = 'resources/index.html';
+    $file = 'src/resources/index.html';
     if (file_exists($file)) {
         // Return static HTML file
         header('Content-Type: text/html; charset=utf-8');
@@ -91,7 +91,7 @@ function picHandler()
 {
     $file = $_SESSION['gallery'][$_SESSION['galleryIdx']];
 
-    $path = dirname(__DIR__) . "/resources/gallery/" . $file['name'];
+    $path = dirname(__DIR__) . "/gallery/" . $file['name'];
     $mime = mime_content_type($path);
     header("Content-Type: $mime");
     header('Content-Length: ' . filesize($path));

@@ -6,6 +6,9 @@ git init kiosk-gallery
 cd kiosk-gallery
 composer init 
 composer install
+composer require monolog/monolog
+npm init
+npm install -D sass
 ```
 
 ## Development Environment
