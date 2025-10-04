@@ -8,10 +8,10 @@ declare(strict_types=1);
 
 ini_set('session.save_path', 'sessions');
 session_start();
-if ( !isset($_SESSION[ 'gallery' ]) ) {
-    $_SESSION['gallery']    = readGallery('/gallery');
+if ( ! isset($_SESSION['gallery'])) {
+    $_SESSION['gallery'] = readGallery('/gallery');
 }
-if ( !isset($_SESSION[ 'galleryIdx' ]) ) {
+if ( ! isset($_SESSION['galleryIdx'])) {
     $_SESSION['galleryIdx'] = 0;
 }
 
@@ -31,6 +31,7 @@ switch ($path) {
         break;
 
     case '/pic':
+        $_SESSION['gallery'] = readGallery('gallery');
         picHandler();
         $_SESSION['galleryIdx']++;
         $_SESSION['galleryIdx'] %= count($_SESSION['gallery']);
@@ -47,7 +48,7 @@ switch ($path) {
 // ----------------------------------------------------
 function homeHandler()
 {
-    $file = 'src/resources/index.html';
+    $file = 'src/resources/templates/index.html';
     if (file_exists($file)) {
         // Return static HTML file
         header('Content-Type: text/html; charset=utf-8');
@@ -61,7 +62,7 @@ function homeHandler()
 
 function readGallery(string $path)
 {
-    $dir   = __DIR__ . '/' . $path;
+    $dir   = dirname(__DIR__) . '/' . $path;
     $files = [];
 
     if ($handle = opendir($dir)) {
